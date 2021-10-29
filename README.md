@@ -1,11 +1,25 @@
-# Problem Set 6: Image Classification
+---
+title: |
+  [Georgia Tech's CS 6476 Computer Vision]{.smallcaps}\
 
-## Assignment Description
+  ------------------------------------------------------------------------
+
+  \
+  Problem Set 6: Image Classification\
+
+  ------------------------------------------------------------------------
+
+  \
+---
+
+# Assignment Description {#assignment-description .unnumbered}
+
+## Description {#description .unnumbered}
 
 In this problem set you will be implementing face recognition using PCA,
 (Ada)Boosting, and the Viola-Jones algorithm.
 
-## Learning Objectives
+## Learning Objectives {#learning-objectives .unnumbered}
 
 -   Learn the advantages and disadvantages of PCA, Boosting, and
     Viola-Jones.
@@ -16,21 +30,21 @@ In this problem set you will be implementing face recognition using PCA,
 -   Identify the inherent challenges of working on these face detection
     methods.
 
-## Problem Overview
+## Problem Overview {#problem-overview .unnumbered}
 
-### Methods to be used
+### Methods to be used {#methods-to-be-used .unnumbered}
 
 In this assignment you will be implementing PCA, Boosting, and
 HaarFeatures algorithms from scratch. Unlike previous problem sets, you
 will be coding them without using OpenCV functions dedicated to solve
-the problem.
+the problem.\
 **Please do not use absolute paths in your submission code. All paths
 should be relative to the submission directory. Any submissions with
 absolute paths are in danger of receiving a penalty!**
 
-# Instructions
+# Instructions {#instructions .unnumbered}
 
-## Programming Instructions 
+## Programming Instructions {#programming-instructions .unnumbered}
 
 Your main programming task is to complete the api described in the file
 **ps6.py**. The driver program **experiment.py** helps to illustrate the
@@ -42,7 +56,7 @@ runtime. The library is just included for the helper classes and you
 will not be required to learn the library to use it. Simply use 'pip
 install numba' to install it.
 
-## Write-up Instructions 
+## Write-up Instructions {#write-up-instructions .unnumbered}
 
 Create **ps6_report.pdf** - a PDF file that shows all your output for
 the problem set, including images labeled appropriately (by filename,
@@ -51,7 +65,7 @@ small number of written responses necessary to answer some of the
 questions (as indicated). For a guide as to how to showcase your
 results, please refer to the latex template for PS4.
 
-## How to Submit 
+## How to Submit {#how-to-submit .unnumbered}
 
 Two assignments have been created on Gradescope: one for the report -
 PS6_report, and the other for the code - **PS6_code**.
@@ -63,7 +77,7 @@ PS6_report, and the other for the code - **PS6_code**.
     upload zipped folders or any sub-folders, please upload each file
     individually. Drag and drop all files into Gradescope.
 
-### Notes 
+### Notes {#notes .unnumbered}
 
 -   You can only submit to the autograder **10** times in an hour.
     You'll receive a message like \"You have exceeded the number of
@@ -89,10 +103,10 @@ eigenvalues and eigenvectors, in this context called eigenfaces. The
 generated eigenfaces can be used to represent any of the original faces.
 By only keeping the eigenfaces with the largest eigenvalues (and
 accordingly reducing the dimensionality) we can quickly perform face
-recognition.
+recognition.\
 In this part we will use PCA to identify people in face images. We will
 use the Yalefaces dataset, and will try to recognize each individual
-person.
+person.\
 
 ## Loading images
 
@@ -110,11 +124,11 @@ averaging each column. You will then use the resulting structure to
 reshape it to a 2D array and later save it as an image. Complete
 visualize_mean_face in experiment.py to produce images for the report.
 
-**Code:**
--load_images(folder, size=(32,32))
--get_mean_face(x)
--visualize_mean_face(x_mean, size, new_dims)
-**Report:** Mean face image: **ps6-1-a-1.png**
+**Code:**\
+-load_images(folder, size=(32,32))\
+-get_mean_face(x)\
+-visualize_mean_face(x_mean, size, new_dims)\
+**Report:** Mean face image: **ps6-1-a-1.png**\
 
 ## PCA
 
@@ -124,32 +138,32 @@ vectors with largest covariance. See [Eigenfaces for
 Recognition](http://www.cs.ucsb.edu/~mturk/Papers/jcn.pdf) for more
 details. Using the equation from the lectures:\
 You need to find the eigenvectors $\mu$. Luckily there is a function in
-Numpy linalg.eigh that can do this using $\sum$ as an input.
+Numpy linalg.eigh that can do this using $\sum$ as an input.\
 $$\mu^T \Sigma \mu$$ where
 $$\Sigma = \frac{1}{M} \sum\limits_{i=1}^N (x_i - \mu)(x_i - \mu)^T$$
 
-**Code:** pca(X, k))
-**Report:** Top 10 eigenfaces: ps6-b-1.png
+**Code:** pca(X, k))\
+**Report:** Top 10 eigenfaces: ps6-b-1.png\
 
 ## Face Recognition (classification)
 
 Now that we have the PCA reduction method ready, let's continue with a
-simple (naive) classification method.
+simple (naive) classification method.\
 First, we need to split the data into a training and a test set. You
 will perform this operation in the split_dataset function. Next, the
 training stage is defined as obtaining the eigenvectors from using the
 training data. Each image face in the training and test set is then
-projected to the "face space" using these vectors.
+projected to the "face space" using these vectors.\
 Finally, find the eigenface in the training set that is closest to each
 projected face in the test set. We will use the label that belongs to
 the training eigenface as our predicted class. Your task here is to do a
-quick analysis of these results and include them in your report.
-**Code:** split_dataset(X, y, p))
+quick analysis of these results and include them in your report.\
+**Code:** split_dataset(X, y, p))\
 **Report:** Analyze the accuracy results over multiple iterations. Do
 these "predictions" perform better than randomly selecting a label
 between 1 and 15? Are there any changes in accuracy if you try low
 values of k? How about high values? Does this algorithm improve changing
-the split percentage p?
+the split percentage p?\
 
 # Boosting \[20 points\]
 
@@ -159,15 +173,31 @@ may find the contents on boosting in [page 663 of Szeliski's (2010)
 book](http://szeliski.org/Book/drafts/SzeliskiBook_20100903_draft.pdf)
 useful for this section. Recall from the lectures that the idea behind
 boosting is to use a combination of "weak classifiers". Each weak
-classifier's vote is weighted based on its accuracy.
+classifier's vote is weighted based on its accuracy.\
 The Boosting class will contain the methods behind this algorithm. You
 will use the class WeakClassifier as a classifier ($h(x)$) which is
 implemented to predict based on threshold values. Boosting creates a
-classifier $H(x)$ which is the combination of simple weak classifiers.
-Complete the Boosting.train() function with the Adaboost algorithm
-(modified for this problem set):
+classifier $H(x)$ which is the combination of simple weak classifiers.\
+Complete the Boosting.train()function with the Adaboost algorithm
+(modified for this problem set):\
 
-Please see instructions.pdf for detailed algrithm.
+::: algorithm
+**Input:** Positive(1) and negative (-1) training examples along with
+their labels Initialize all the weights to $w_i \leftarrow \frac{1}{N}$
+where N is the number of training examples
+:::
+
+After obtaining a collection of weak classifiers, you can use them to
+predict a class label implementing the following equation in the
+Boosting.predict()function:\
+$$H(x) = sign \sum\limits_{j} \alpha_j h_j(x)$$
+
+Return an array of predictions the same length as the number of rows in
+X.\
+Additionally you will complete the Boosting.evaluate()function, which
+returns the number of correct and incorrect predictions after the
+training phase using $x_{train}$ and $y_{train}$ already stored in the
+class.
 
 ## 
 
@@ -304,7 +334,17 @@ Use the Boosting algorithm in the Viola-Jones paper (labeled Table 1) as
 a reference. You can find a summary of it below adapted to this problem
 set.\
 
-Please see instructions.pdf for the algorithm
+::: algorithm
+For each integral image, evaluate each avaliable Haar feature and store
+these values.
+
+Initialize the positive and negative weights: $w_{pos} = \frac{1}{2p}$
+and $w_{neg} = \frac{1}{2n}$
+:::
+
+Using the best classifier $h_t$, a strong classifier is defined as:
+
+$$H(x) = $Positive label if $ $\sum\limits_{t=1}^{T} a_t h_t(x) \geq \frac{1}{2} \sum\limits_{t=1}^{T} a_t $ else Negative label$$
 
 ## 
 
@@ -313,16 +353,16 @@ above. We have provided an initial step that generates a 2D array with
 all the feature scores per image. Use this when you instantiate a
 VJ_Classifier along with the labels and weights. After calling the weak
 classifier's train function you can obtain its lowest error $\epsilon$
-by using the 'error' attribute.
-**Code:** ViolaJones.train(num_classifiers)
+by using the 'error' attribute.\
+**Code:** ViolaJones.train(num_classifiers)\
 
 ## 
 
 Complete ViolaJones.predict(images)implementing the strong classifier
 $H(x)$ definition.
 
-**Code:** ViolaJones.predict(images)
-**Report:**
+**Code:** ViolaJones.predict(images)\
+**Report:**\
 -Output: ps6-4-b-1.png and ps6-4-b-2.png which correspond to the first
 two Haar features selected during the training process.\
 -Text Answer: Report the classifier accuracy both the training and test
@@ -338,25 +378,25 @@ The negative directory contains patches of a scene where there is people
 in it except for their target face(s). We are using this data to bias
 the classifier to find a face on a specific scene in order to reduce
 computation time (you will need a larger amount of positive and negative
-examples for a more robust classifier).
+examples for a more robust classifier).\
 Use a 24x24 sliding window and check if it is identified as a face. If
 this is the case, draw a 24 x 24 rectangle to highlight positive match.
 You should be able to only find the man's face. To that extent you will
 need to define a positive and negative datasets for the face detection.
 You can choose images from the pos/ and neg/ datasets or build your own
-from the man.jpeg image by selecting subimages.
+from the man.jpeg image by selecting subimages.\
 **Code:** ViolaJones.faceDetection(image, filename=None)
 
-**Report:**
+**Report:**\
 Use the following input images and return a copy with the highlighted
-face regions.
+face regions.\
 -Input: man.jpeg. Output:ps4-4-c-1.png\
 
 # Extra Credit: Cascade Classifier \[10 points\]
 
 In this last section, we will use the Haar-features and Viola Jones
 classifier to build a cascade of classifiers for face detection. This
-section is extra credit.
+section is extra credit.\
 
 ## 
 
@@ -365,7 +405,7 @@ evaluate a set of cascaded classifiers. We represent the set of cascaded
 classifiers as a list where each index is a Viola Jones classifier
 object. Within the cascade, only positive results from the i'th
 classifier get passed to the i+1 classifier. At any stage, if a
-classifier returns negative, then the entire cascade returns negative.
+classifier returns negative, then the entire cascade returns negative.\
 The predict function takes an image and returns positive or negative
 based on if a face is present. The evaluates_classifiers takes a set of
 positive and negatives images and reports the detection rate, false
@@ -383,7 +423,7 @@ Now we will write the training routine for the cascaded classifier. Use
 the Cascade algorithm in the Viola-Jones paper (labeled as table 2 in
 the paper) to build the cascaded classifier. We've provided an adapted
 version for this problem set below. Also complete the face detection
-function similar to ViolaJones.
+function similar to ViolaJones.\
 
 **Code:**
 
@@ -391,7 +431,7 @@ function similar to ViolaJones.
 
 -   CascadeClassifier.faceDetection(image)
 
-**Report:**
+**Report:**\
 -Text Answer: Report the cascaded classifier accuracy on both the
 training and test sets. What was the best percentage for the train/test
 split? What values did you choose for the false positive target, the
@@ -399,7 +439,7 @@ false positive rate, and the detection rate? What impact did these have
 on the overall cascaded classifier?\
 -Text Answer: How many classifiers did your cascade algorithm produce?
 How many features did each of these classifiers have? Compare this
-classifier to just a single Viola Jones classifiers.
+classifier to just a single Viola Jones classifiers.\
 -Image Answer: Include an image you selected and the faces detected on
 the image. Choose any image of your liking except for the image given in
 section 4 (man.jpeg).
