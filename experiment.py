@@ -209,8 +209,8 @@ def part_4_a_b():
     pos = load_images_from_dir(POS_DIR)
     neg = load_images_from_dir(NEG_DIR)
 
-    train_pos = pos[:25]
-    train_neg = neg[35:]
+    train_pos = pos
+    train_neg = neg
     images = train_pos + train_neg
     labels = np.array(len(train_pos) * [1] + len(train_neg) * [-1])
 
@@ -228,10 +228,11 @@ def part_4_a_b():
     raise NotImplementedError
     print("Prediction accuracy on training: {0:.2f}%".format(vj_accuracy))
 
-    neg = load_images_from_dir(NEG2_DIR)
+    pos2 = load_images_from_dir(POS2_DIR)
+    neg2 = load_images_from_dir(NEG2_DIR)
 
-    test_pos = pos[25:]
-    test_neg = neg[:35]
+    test_pos = pos
+    test_neg = neg
     test_images = test_pos + test_neg
     real_labels = np.array(len(test_pos) * [1] + len(test_neg) * [-1])
     predictions = VJ.predict(test_images)
