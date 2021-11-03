@@ -231,8 +231,8 @@ def part_4_a_b():
     pos2 = load_images_from_dir(POS2_DIR)
     neg2 = load_images_from_dir(NEG2_DIR)
 
-    test_pos = pos
-    test_neg = neg
+    test_pos = pos2
+    test_neg = neg2
     test_images = test_pos + test_neg
     real_labels = np.array(len(test_pos) * [1] + len(test_neg) * [-1])
     predictions = VJ.predict(test_images)
