@@ -30,7 +30,7 @@ absolute paths are in danger of receiving a penalty!**
 
 # Instructions
 
-## Programming Instructions 
+## Programming Instructions
 
 Your main programming task is to complete the api described in the file
 **ps6.py**. The driver program **experiment.py** helps to illustrate the
@@ -40,10 +40,10 @@ your implementation. **Note** for this assignment, the [numba
 library](https://pypi.org/project/numba/) is required for efficient code
 runtime. The library is just included for the helper classes and you
 will not be required to learn the library to use it. Simply use 'pip
-install numba' to install it. **Please merge that input_images_part1 and part2 
+install numba' to install it. **Please merge that input_images_part1 and part2
 into one folder named input_images. Else the starter code will not work as is.**
 
-## Write-up Instructions 
+## Write-up Instructions
 
 Create **ps6_report.pdf** - a PDF file that shows all your output for
 the problem set, including images labeled appropriately (by filename,
@@ -52,7 +52,7 @@ small number of written responses necessary to answer some of the
 questions (as indicated). For a guide as to how to showcase your
 results, please refer to the latex template for PS4.
 
-## How to Submit 
+## How to Submit
 
 Two assignments have been created on Gradescope: one for the report -
 PS6_report, and the other for the code - **PS6_code**.
@@ -64,7 +64,7 @@ PS6_report, and the other for the code - **PS6_code**.
     upload zipped folders or any sub-folders, please upload each file
     individually. Drag and drop all files into Gradescope.
 
-### Notes 
+### Notes
 
 -   You can only submit to the autograder **10** times in an hour.
     You'll receive a message like \"You have exceeded the number of
@@ -127,7 +127,7 @@ details. Using the equation from the lectures:\
 You need to find the eigenvectors $\mu$. Luckily there is a function in
 Numpy linalg.eigh that can do this using $\sum$ as an input.
 $$\mu^T \Sigma \mu$$ where
-$$\Sigma = \frac{1}{M} \sum\limits_{i=1}^N (x_i - \mu)(x_i - \mu)^T$$
+$$\Sigma = \sum\limits_{i=1}^N (x_i - \mu)(x_i - \mu)^T$$
 
 **Code:** pca(X, k))
 **Report:** Top 10 eigenfaces: ps6-b-1.png
@@ -170,7 +170,7 @@ Complete the Boosting.train() function with the Adaboost algorithm
 
 Please see instructions.pdf for detailed algrithm.
 
-## 
+##
 
 Using the Fruits dataset, split the dataset into training ($X_{train}$)
 and testing ($X_{test}$) data with their respective labels ($y_{train}$)
@@ -233,7 +233,7 @@ review the contents in Lesson 8C-L2 and the [Viola-Jones
 paper](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/viola-IJCV-01.pdf).
 In this section you will complete the HaarFeatureclass.
 
-## 
+##
 
 You will start by generating grayscale image arrays that contain these
 features. Create the arrays based on the parameters passed when
@@ -307,7 +307,7 @@ set.\
 
 Please see instructions.pdf for the algorithm
 
-## 
+##
 
 Complete ViolaJones.train(num_classifiers)with the algorithm shown
 above. We have provided an initial step that generates a 2D array with
@@ -317,7 +317,7 @@ classifier's train function you can obtain its lowest error $\epsilon$
 by using the 'error' attribute.
 **Code:** ViolaJones.train(num_classifiers)
 
-## 
+##
 
 Complete ViolaJones.predict(images)implementing the strong classifier
 $H(x)$ definition.
@@ -330,7 +330,7 @@ two Haar features selected during the training process.\
 sets with a number of classifiers set to 5. What do the selected Haar
 features mean? How do they contribute in identifying faces in an image?
 
-## 
+##
 
 Now that the ViolaJones class is complete, you will create a function
 that is able to identify faces in a given image. In case you haven't
@@ -359,7 +359,7 @@ In this last section, we will use the Haar-features and Viola Jones
 classifier to build a cascade of classifiers for face detection. This
 section is extra credit.
 
-## 
+##
 
 First, we will write the functions predict and evaluates_classifiers to
 evaluate a set of cascaded classifiers. We represent the set of cascaded
@@ -378,7 +378,7 @@ positive rate, and a list of the false positive images.
 
 -   CascadeClassifier.evaluate_classifiers(pos, neg, classifiers)
 
-## 
+##
 
 Now we will write the training routine for the cascaded classifier. Use
 the Cascade algorithm in the Viola-Jones paper (labeled as table 2 in
