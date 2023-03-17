@@ -157,7 +157,7 @@ the split percentage p?
 In this part we will classify images of fruits \[apple or pear\] created
 by [Horea et al](https://github.com/Horea94/Fruit-Images-Dataset). You
 may find the contents on boosting in [page 663 of Szeliski's (2010)
-book](http://szeliski.org/Book/drafts/SzeliskiBook_20100903_draft.pdf)
+book](https://szeliski.org/Book/)
 useful for this section. Recall from the lectures that the idea behind
 boosting is to use a combination of "weak classifiers". Each weak
 classifier's vote is weighted based on its accuracy.
