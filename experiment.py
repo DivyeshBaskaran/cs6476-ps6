@@ -265,6 +265,9 @@ def part_5_b():
     CC = ps6.CascadeClassifier(pos2, neg2)
     CC.train()
 
+    # - you can test and debug your algorithm with the man.jpeg image but for
+    # the final submission you need to choose another image to test on - ie
+    # change the "man.jpeg" in the following line:
     image = cv2.imread(os.path.join(INPUT_DIR, "man.jpeg"), -1)
     image = cv2.resize(image, (120, 60))
     CC.faceDetection(image, filename="cascade")
