@@ -365,7 +365,7 @@ class ViolaJones:
                         for posj in range(0, 24 - sizej + 1, 4):
                             haarFeatures.append(
                                 HaarFeature(feat_type, [posi, posj],
-                                            [sizei-1, sizej-1]))
+                                            [sizei, sizej]))
         self.haarFeatures = haarFeatures
 
     def set_threshold(self, threshold):
