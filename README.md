@@ -276,6 +276,8 @@ width and height evenly using int division).\
 
 # Viola-Jones \[30 Points\]
 
+Note: this problem is extra credit for the CS 4476 undergraduate section, but required for the graduate CS 6476 section.
+
 In this part we will use Haar-like features and apply them in face
 recognition. Haar-like features can act to encode ad-hoc domain
 knowledge that is difficult to learn using just pixel data. We will be
@@ -354,6 +356,8 @@ face regions.
 -Input: man.jpeg. Output:ps4-4-c-1.png\
 
 # Extra Credit: Cascade Classifier \[10 points\]
+
+Note: this problem is extra credit for both the CS 4476 undergraduate section and the graduate CS 6476 section.
 
 In this last section, we will use the Haar-features and Viola Jones
 classifier to build a cascade of classifiers for face detection. This
