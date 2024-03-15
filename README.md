@@ -133,6 +133,8 @@ Numpy linalg.eigh that can do this using $\sum$ as an input.
 $$\mu^T \Sigma \mu$$ where
 $$\Sigma = \sum\limits_{i=1}^N (x_i - \mu)(x_i - \mu)^T$$
 
+Here, $x_i$ is the $i^{th}$ row of X. $x_i$ and $\mu$ are expressed as column vectors in the above formula.
+
 **Code:** pca(X, k))
 
 **Report:** Top 10 eigenfaces: ps6-b-1.png
