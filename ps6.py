@@ -165,7 +165,7 @@ class HaarFeature:
     Attributes:
         feat_type (tuple): Feature type.
         position (tuple): Feature's top left corner.
-        size (tuple): Feature's width and height.
+        size (tuple): Feature's height and width.
     """
 
     def __init__(self, feat_type, position, size):
@@ -538,9 +538,10 @@ class CascadeClassifier:
         return false positive rate and detection rate 
 
         Args:
-            pos (list): Input image.
-            neg (list): Output image file name.
-            classifiers (list):  
+            pos (list): List of positive images.
+            neg (list): List of negative images.
+            classifiers (list): list of ViolaJones classifiers to predict where index i is the i'th 
+                consecutive ViolaJones classifier
 
         Returns:
             f (float): false positive rate
