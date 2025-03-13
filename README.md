@@ -135,7 +135,7 @@ $$\Sigma = \sum\limits_{i=1}^N (x_i - \mu)(x_i - \mu)^T$$
 
 Here, $x_i$ is the $i^{th}$ row of X. $x_i$ and $\mu$ are expressed as column vectors in the above formula.
 
-**Code:** pca(X, k))
+**Code:** pca(X, k)
 
 **Report:** Top 10 eigenfaces: ps6-b-1.png
 
@@ -153,7 +153,7 @@ projected face in the test set. We will use the label that belongs to
 the training eigenface as our predicted class. Your task here is to do a
 quick analysis of these results and include them in your report.
 
-**Code:** split_dataset(X, y, p)) \
+**Code:** split_dataset(X, y, p) \
 **Report:** Analyze the accuracy results over multiple iterations. Do
 these "predictions" perform better than randomly selecting a label
 between 1 and 15? Are there any changes in accuracy if you try low
