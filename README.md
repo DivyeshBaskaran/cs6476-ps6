@@ -444,7 +444,7 @@ Please see instructions.pdf for the detailed algorithm.
 
 **Report:**
 - Text Answer: Report the cascaded classifier accuracy on both the
-training and test sets. What was the best percentage for the train/test
+training and test sets. What was the best percentage for the train/validation
 split? What values did you choose for the false positive target, the
 false positive rate, and the detection rate? What impact did these have
 on the overall cascaded classifier?
