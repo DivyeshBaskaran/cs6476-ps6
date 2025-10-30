@@ -126,7 +126,7 @@ visualize_mean_face in experiment.py to produce images for the report.
 Now that we have the data points in X and the mean $\mu$, we can go
 ahead and calculate the eigenvectors and eigenvalues to determine the
 vectors with largest covariance. See [Eigenfaces for
-Recognition](http://www.cs.ucsb.edu/~mturk/Papers/jcn.pdf) for more
+Recognition](https://direct.mit.edu/jocn/article/3/1/71/3025/Eigenfaces-for-Recognition) for more
 details. Using the equation from the lectures:\
 You need to find the eigenvectors $\mu$. Luckily there is a function in
 Numpy linalg.eigh that can do this using $\sum$ as an input.
