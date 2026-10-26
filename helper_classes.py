@@ -47,22 +47,30 @@ class WeakClassifier():
 
 @jit(nopython=True)
 def train_optimized(Xtrain, ytrain, weights):
-    signs = [1.] * Xtrain.shape[1]
-    thresholds = [0.] * Xtrain.shape[1]
-    errors = [100.] * Xtrain.shape[1]
-    min_e = 10000000000000
+    if Xtrain.shape[0] == 0 or Xtrain.shape[1] == 0:
+        raise ValueError("Training data must contain observations and features.")
+
+    feature = 0
+    threshold = float(Xtrain[0, 0])
+    polarity = 1
+    error = np.inf
+    min_e = np.inf
     for f in range(Xtrain.shape[1]):
         tmp_thresholds = Xtrain[:,f].copy()
         tmp_thresholds = np.unique(tmp_thresholds)
         tmp_thresholds.sort()
 
+        minimum = float(tmp_thresholds[0])
         tmp_thresholds = [(tmp_thresholds[i]+tmp_thresholds[i+1])/2 for i in
                             range(len(tmp_thresholds)-1)]
+        # A threshold at the minimum gives a constant prediction. It is also
+        # a valid candidate when every observation has the same feature score.
+        tmp_thresholds.append(minimum)
 
         for theta in tmp_thresholds:
             for s in [1,-1]:
                 tmp_r = weights * ( s*((Xtrain[:,f]<theta)*2-1) != ytrain)
-                tmp_e = np.sum(tmp_r, np.float64)
+                tmp_e = np.sum(tmp_r, dtype=np.float64)
                 if tmp_e < min_e:
                     feature = f
                     threshold = theta

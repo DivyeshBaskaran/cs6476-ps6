@@ -1,4 +1,4 @@
-# Problem Set 6: Image Classification
+# Problem Set 6: Image Classification — 26Fall
 
 ## Assignment Description
 
@@ -35,13 +35,31 @@ absolute paths are in danger of receiving a penalty!**
 Your main programming task is to complete the api described in the file
 **ps6.py**. The driver program **experiment.py** helps to illustrate the
 intended use and will output the files needed for the writeup.
-Additionally there is a file **ps6_test.py** that you can use to test
+Additionally there is a file **ps6_tests.py** that you can use to test
 your implementation. **Note** for this assignment, the [numba
 library](https://pypi.org/project/numba/) is required for efficient code
 runtime. The library is just included for the helper classes and you
 will not be required to learn the library to use it. Simply use 'pip
-install numba' to install it. **Please merge that input_images_part1 and part2
-into one folder named input_images. Else the starter code will not work as is.**
+install numba' to install it. The code also requires NumPy, OpenCV (`opencv-python`),
+and Matplotlib. For a machine without a display, use `opencv-python-headless`
+in place of `opencv-python`.
+
+Extract both **input_images_part1.zip** and **input_images_part2.zip**, then copy
+the contents of their top-level folders into one folder named **input_images**
+next to `ps6.py`. For example, the final paths must include
+`input_images/Yalefaces`, `input_images/fruits`, `input_images/pos`,
+`input_images/neg`, `input_images/pos2`, `input_images/neg2`,
+`input_images/input_test`, and `input_images/man.jpeg`.
+
+Run `python -m unittest ps6_tests -v` from the repository directory to check
+your implementation. The starter intentionally contains `NotImplementedError`
+placeholders, so these tests will fail until you complete the corresponding
+functions. The supplied tests cover only part of the assignment; passing them
+does not establish that all parts or the Gradescope tests pass.
+
+Run `python -m unittest test_support -v` to check the provided helper and driver
+code independently of the student implementations. Haar feature previews are
+saved in `output/`.
 
 ## Write-up Instructions
 
@@ -50,7 +68,7 @@ the problem set, including images labeled appropriately (by filename,
 e.g. ps6-1-a-1.png) so it is clear which section they are for and the
 small number of written responses necessary to answer some of the
 questions (as indicated). For a guide as to how to showcase your
-results, please refer to the latex template for PS4.
+results, use the PS6 LaTeX template in **ps6.zip** or **CS6476-PS6 Template.pptx**.
 
 ## How to Submit
 
@@ -137,7 +155,7 @@ Here, $x_i$ is the $i^{th}$ row of X. $x_i$ and $\mu$ are expressed as column ve
 
 **Code:** pca(X, k)
 
-**Report:** Top 10 eigenfaces: ps6-b-1.png
+**Report:** Top 10 eigenfaces: ps6-1-b-1.png
 
 ## 1.c. Face Recognition (classification)
 
@@ -147,7 +165,8 @@ First, we need to split the data into a training and a test set. You
 will perform this operation in the split_dataset function. Next, the
 training stage is defined as obtaining the eigenvectors from using the
 training data. Each image face in the training and test set is then
-projected to the "face space" using these vectors. \
+projected to the "face space" using these vectors. Center both sets with the
+training mean before projection. \
 Finally, find the eigenface in the training set that is closest to each
 projected face in the test set. We will use the label that belongs to
 the training eigenface as our predicted class. Your task here is to do a
@@ -165,7 +184,7 @@ the split percentage p?
 In this part we will classify images of fruits \[apple or pear\] created
 by [Horea et al](https://github.com/Horea94/Fruit-Images-Dataset). You
 may find the contents on boosting in [page 663 of Szeliski's (2010)
-book](https://szeliski.org/Book/)
+book](https://szeliski.org/Book/1stEdition.htm)
 useful for this section. Recall from the lectures that the idea behind
 boosting is to use a combination of "weak classifiers". Each weak
 classifier's vote is weighted based on its accuracy. \
@@ -176,7 +195,7 @@ classifier $H(x)$ which is the combination of simple weak classifiers. \
 Complete the Boosting.train() function with the Adaboost algorithm
 (modified for this problem set):
 
-Please see instructions.pdf for the detailed algorithm.
+Please see Instructions.pdf for the detailed algorithm.
 
 ## 2.a.
 
@@ -239,20 +258,20 @@ using five types of features: two-horizontal, two-vertical,
 three-horizontal, three-vertical, and four-rectangle. You may want to
 review the contents in Lesson 8C-L2 and the [Viola-Jones
 paper](https://www.cs.cmu.edu/~efros/courses/LBMV07/Papers/viola-IJCV-01.pdf).
-In this section you will complete the HaarFeatureclass.
+In this section you will complete the HaarFeature class.
 
 ## 3.a.
 
 You will start by generating grayscale image arrays that contain these
 features. Create the arrays based on the parameters passed when
-instantiating a HaarFeatureobject. These parameters are:
+instantiating a HaarFeature object. These parameters are:
 - type: sets the typeof feature among two_horizontal, two_vertical,
 three_horizontal, three_vertical, and four_square (see examples below).
 - position: represents the top left corner (row, col) of the feature in
 the image.
 - size: (height, width) of the area the feature will occupy.
 
-Complete the function HaarFeatures.preview(). You will return an array
+Complete the function HaarFeature.preview(). You will return an array
 that represents the Haar features, much like each of the five shown
 above. These Haar feature arrays should be based on the parameters used
 to instantiate each Haar feature. Notice that, for visualization
@@ -265,7 +284,7 @@ width and height evenly using int division).
 
 **Code:**
 
--   Functions in HaarFeatures.preview()
+-   Functions in HaarFeature.preview()
 
 **Report:** Using 200x200 arrays.
 
@@ -301,9 +320,9 @@ Notice that the step above will help us find the score of a Haar feature when it
 certain image. Remember we are interested in the sum of the pixels in each region. Using the procedure explained in the lectures you will compute the sum of the pixels within a rectangle
 by adding and subtracting rectangular regions.
 
-Please see instructions.pdf for an example.
+Please see Instructions.pdf for an example.
 
-Complete HaarFeatures.evaluate(ii) obtaining the scores of each available feature type. The
+Complete HaarFeature.evaluate(ii) obtaining the scores of each available feature type. The
 base code maps the feature type strings to the following tuples (you will see this in the comments): 
 - "two_horizontal": (2, 1) 
 - "two_vertical": (1, 2) 
@@ -314,7 +333,7 @@ base code maps the feature type strings to the following tuples (you will see th
 
 **Code:**
 
--  HaarFeatures.evaluate(ii)
+-  HaarFeature.evaluate(ii)
 
 **Report:**  Text Answer: How does working with integral images help with computation time?
 Give some examples comparing this method and np.sum.
@@ -350,7 +369,7 @@ Use the Boosting algorithm in the Viola-Jones paper (labeled Table 1) as
 a reference. You can find a summary of it below adapted to this problem
 set.
 
-Please see instructions.pdf for the algorithm
+Please see Instructions.pdf for the algorithm
 
 ## 4.a.
 
@@ -394,12 +413,12 @@ need to define a positive and negative datasets for the face detection.
 You can choose images from the pos/ and neg/ datasets or build your own
 from the man.jpeg image by selecting subimages.
 
-**Code:** ViolaJones.faceDetection(image, filename=None)
+**Code:** ViolaJones.faceDetection(image, filename)
 
 **Report:**
 Use the following input images and return a copy with the highlighted
 face regions.
-- Input: man.jpeg. Output:ps4-4-c-1.png
+- Input: man.jpeg. Output:ps6-4-c-1.png
 
 # 5. Extra Credit: Cascade Classifier \[10 points\]
 
@@ -434,11 +453,11 @@ the paper) to build the cascaded classifier. We've provided an adapted
 version for this problem set below. Also complete the face detection
 function similar to ViolaJones.
 
-Please see instructions.pdf for the detailed algorithm.
+Please see Instructions.pdf for the detailed algorithm.
 
 **Code:**
 
--   CascadeClassifier.train(classifiers, img)
+-   CascadeClassifier.train()
 
 -   CascadeClassifier.faceDetection(image)
 

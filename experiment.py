@@ -65,7 +65,7 @@ def visualize_mean_face(x_mean, size, new_dims):
     Returns:
         numpy.array: Mean face uint8 2D array.
     """
-    return NotImplementedError
+    raise NotImplementedError
 
 
 def part_1a_1b():
@@ -101,8 +101,7 @@ def part_1c():
     eig_vecs, eig_vals = ps6.pca(Xtrain, k)
     Xtrain_proj = np.dot(Xtrain - mu, eig_vecs)
 
-    # testing
-    mu = ps6.get_mean_face(Xtest)
+    # Project test images using the training mean and eigenvectors.
     Xtest_proj = np.dot(Xtest - mu, eig_vecs)
 
     good = 0
@@ -218,7 +217,7 @@ def part_4_a_b():
     VJ = ps6.ViolaJones(train_pos, train_neg, integral_images)
     VJ.createHaarFeatures()
 
-    VJ.train(4)
+    VJ.train(5)
 
     VJ.haarFeatures[VJ.classifiers[0].feature].preview(filename="ps6-4-b-1")
     VJ.haarFeatures[VJ.classifiers[1].feature].preview(filename="ps6-4-b-2")
@@ -256,7 +255,7 @@ def part_4_c():
 
     image = cv2.imread(os.path.join(INPUT_DIR, "man.jpeg"), -1)
     image = cv2.resize(image, (120, 60))
-    VJ.faceDetection(image, filename="ps4-4-c-1")
+    VJ.faceDetection(image, filename="ps6-4-c-1")
 
 def part_5_b():
     pos2 = load_images_from_dir(POS2_DIR)

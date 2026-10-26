@@ -177,16 +177,12 @@ class HaarFeature(unittest.TestCase):
         test_image = np.load(ti_path)
         integral_image = np.load(ii_path)
 
-        r = np.random.randint(1, integral_image.shape[0])
-        c = np.random.randint(1, integral_image.shape[1])
-
         result = ps6.convert_images_to_integral_images([test_image])
 
-        ref_val = integral_image[r, c]
-
-        correct = np.allclose(ref_val, result[0][r, c])
-        message = "Value at row:{}, col:{} is not correct. "
-        self.assertTrue(correct, message)
+        self.assertEqual(len(result), 1)
+        np.testing.assert_allclose(
+            result[0], integral_image,
+            err_msg="Integral images must match at every pixel, including the first row and column.")
 
     def test_HaarFeature_evaluate(self):
         ti_path = os.path.join(self.input_dir, "test_image_ii.npy")
@@ -195,60 +191,32 @@ class HaarFeature(unittest.TestCase):
         test_image = np.load(ti_path)
         integral_image = np.load(ii_path)
 
-        feat_type = (2, 2)  # Change feature type
-        pos = (5, 5)
+        # Compare integral-image scores against direct pixel sums for every
+        # feature type, including rectangles touching image boundaries.
+        height, width = test_image.shape
         size = (30, 30)
-
-        if feat_type == (2, 1):
-            A = np.sum(test_image[pos[0]:pos[0] + size[0] // 2,
-                                  pos[1]:pos[1] + size[1]])
-            B = np.sum(test_image[pos[0] + size[0] // 2:pos[0] + size[0],
-                                  pos[1]:pos[1] + size[1]])
-            ref = A - B
-
-        if feat_type == (1, 2):
-            A = np.sum(test_image[pos[0]:pos[0] + size[0],
-                                  pos[1]:pos[1] + size[1] // 2])
-            B = np.sum(test_image[pos[0]:pos[0] + size[0],
-                                  pos[1] + size[1] // 2:pos[1] + size[1]])
-            ref = A - B
-
-        if feat_type == (3, 1):
-            A = np.sum(test_image[pos[0]:pos[0] + size[0] // 3,
-                                  pos[1]:pos[1] + size[1]])
-            B = np.sum(test_image[pos[0] + size[0] // 3:pos[0] + 2 * size[0] // 3,
-                                  pos[1]:pos[1] + size[1]])
-            C = np.sum(test_image[pos[0] + 2 * size[0] // 3:pos[0] + size[0],
-                                  pos[1]:pos[1] + size[1]])
-            ref = A - B + C
-
-        if feat_type == (1, 3):
-            A = np.sum(test_image[pos[0]:pos[0] + size[0],
-                                  pos[1]:pos[1] + size[1] // 3])
-            B = np.sum(test_image[pos[0]:pos[0] + size[0],
-                                  pos[1] + size[1] // 3:pos[1] + 2 * size[1] // 3])
-            C = np.sum(test_image[pos[0]:pos[0] + size[0],
-                                  pos[1] + 2 * size[1] // 3:pos[1] + size[1]])
-            ref = A - B + C
-
-        if feat_type == (2, 2):
-            A = np.sum(test_image[pos[0]:pos[0] + size[0] // 2,
-                                  pos[1]:pos[1] + size[1] // 2])
-            B = np.sum(test_image[pos[0]:pos[0] + size[0] // 2,
-                                  pos[1] + size[1] // 2:pos[1] + size[1]])
-            C = np.sum(test_image[pos[0] + size[0] // 2:pos[0] + size[0],
-                                  pos[1]:pos[1] + size[1] // 2])
-            D = np.sum(test_image[pos[0] + size[0] // 2:pos[0] + size[0],
-                                  pos[1] + size[1] // 2:pos[1] + size[1]])
-            ref = -A + B + C - D
-
-        hf = ps6.HaarFeature(feat_type, pos, size)
-        score = hf.evaluate(integral_image)
-
-        correct = np.allclose(score, ref)
-
-        message = "Wrong score returned."
-        self.assertTrue(correct, message)
+        positions = [(0, 0), (5, 5), (height - size[0], width - size[1])]
+        for feat_type in [(2, 1), (1, 2), (3, 1), (1, 3), (2, 2)]:
+            for pos in positions:
+                with self.subTest(feat_type=feat_type, position=pos):
+                    patch = test_image[pos[0]:pos[0] + size[0],
+                                       pos[1]:pos[1] + size[1]].astype(np.float64)
+                    rows, cols = feat_type
+                    cell_h, cell_w = size[0] // rows, size[1] // cols
+                    ref = 0.0
+                    for row in range(rows):
+                        for col in range(cols):
+                            if feat_type == (2, 2):
+                                sign = -1 if row == col else 1
+                            else:
+                                sign = 1 if (row + col) % 2 == 0 else -1
+                            ref += sign * np.sum(
+                                patch[row * cell_h:(row + 1) * cell_h,
+                                      col * cell_w:(col + 1) * cell_w])
+                    hf = ps6.HaarFeature(feat_type, pos, size)
+                    score = hf.evaluate(integral_image)
+                    self.assertTrue(np.allclose(score, ref),
+                                    "Wrong score returned for feature {} at {}".format(feat_type, pos))
 
 
 if __name__ == '__main__':
