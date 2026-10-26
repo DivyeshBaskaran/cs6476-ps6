@@ -142,7 +142,7 @@ class Boosting:
     def predict(self, X):
         """Return predictions for a given array of observations.
 
-        Use the alpha values stored in self.aphas and the weak classifiers
+        Use the alpha values stored in self.alphas and the weak classifiers
         stored in self.weakClassifiers.
 
         Args:
@@ -158,7 +158,7 @@ class HaarFeature:
     """Haar-like features.
 
     Args:
-        feat_type (tuple): Feature type {(2, 1), (1, 2), (3, 1), (2, 2)}.
+        feat_type (tuple): Feature type {(2, 1), (1, 2), (3, 1), (1, 3), (2, 2)}.
         position (tuple): (row, col) position of the feature's top left corner.
         size (tuple): Feature's (height, width)
 
@@ -277,10 +277,14 @@ class HaarFeature:
             X = self._create_four_square_feature(shape)
 
         if filename is None:
-            cv2.imwrite("output/{}_feature.png".format(self.feat_type), X)
+            filename = "{}_feature.png".format(self.feat_type)
+        elif not filename.lower().endswith(".png"):
+            filename += ".png"
 
-        else:
-            cv2.imwrite("output/{}.png".format(filename), X)
+        os.makedirs("output", exist_ok=True)
+        output_path = os.path.join("output", filename)
+        if not cv2.imwrite(output_path, X):
+            raise IOError("Could not write Haar feature preview: {}".format(output_path))
 
         return X
 
