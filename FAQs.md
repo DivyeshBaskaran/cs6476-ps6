@@ -29,7 +29,7 @@ Q. What accuracy is expected in Viola Jones?\
 A. Training: 100%, Testing: 80%. You should be ok if you are able to achieve Training: > 80% Testing: > 65% .
 
 Q. What accuracy is expected in 2?\
-A. Random classifier: around 50%, Weak Classifier: above 80%, Boosting: Around 90%.
+A. Random classifier: around 50%, Weak Classifier: above 70%, Boosting: Around 90%.
 
 Q. How to understand weak classifier?\
 A. The columns are the features and the rows the observations. The weak classifier here can indeed be seen as a single node decision tree. This weak classifier is a threshold on a single feature.
