@@ -23,7 +23,21 @@ def load_images(folder, size=(32, 32)):
 
     images_files = [f for f in os.listdir(folder)]
 
-    raise NotImplementedError
+    X = []
+    y = []
+
+    for filename in images_files:
+        img = cv2.imread(os.path.join(folder, filename), 0)
+        img = cv2.resize(img, size)
+        X.append(img.flatten())
+
+        label = int(filename.split('.')[0].replace('subject', ''))
+        y.append(label)
+
+    X = np.array(X, dtype=float)
+    y = np.array(y)
+
+    return X, y
 
 
 def split_dataset(X, y, p):
@@ -48,7 +62,19 @@ def split_dataset(X, y, p):
             ytest (numpy.array): Test data labels.
     """
 
-    raise NotImplementedError
+    M = X.shape[0]
+    N = int(M * p)
+
+    idx = np.random.permutation(M)
+    train_idx = idx[:N]
+    test_idx = idx[N:]
+
+    Xtrain = X[train_idx]
+    ytrain = y[train_idx]
+    Xtest = X[test_idx]
+    ytest = y[test_idx]
+
+    return Xtrain, ytrain, Xtest, ytest
 
 
 def get_mean_face(x):
@@ -63,7 +89,7 @@ def get_mean_face(x):
         numpy.array: Mean face.
     """
 
-    raise NotImplementedError
+    return np.mean(x, axis=0)
 
 
 def pca(X, k):
@@ -84,7 +110,17 @@ def pca(X, k):
             eigenvalues (numpy.array): array with the top k eigenvalues.
     """
 
-    raise NotImplementedError
+    mean = get_mean_face(X)
+    Xc = X - mean
+    cov = np.dot(Xc.T, Xc)
+
+    eig_vals, eig_vecs = np.linalg.eigh(cov)
+
+    idx = np.argsort(eig_vals)[::-1][:k]
+    eig_vals = eig_vals[idx]
+    eig_vecs = eig_vecs[:, idx]
+
+    return eig_vecs, eig_vals
 
 
 class Boosting:
@@ -123,7 +159,26 @@ class Boosting:
 
     def train(self):
         """Implement the for loop shown in the problem set instructions."""
-        raise NotImplementedError
+        for j in range(self.num_iterations):
+            self.weights = self.weights / np.sum(self.weights)
+
+            h = WeakClassifier(self.Xtrain, self.ytrain, self.weights)
+            h.train()
+
+            predictions = np.array([h.predict(x) for x in self.Xtrain])
+
+            eps_j = np.sum(self.weights[predictions != self.ytrain])
+
+            alpha_j = 0.5 * np.log((1 - eps_j) / eps_j)
+
+            self.weakClassifiers.append(h)
+            self.alphas.append(alpha_j)
+
+            if eps_j > self.eps:
+                self.weights = self.weights * np.exp(
+                    -self.ytrain * alpha_j * predictions)
+            else:
+                break
 
     def evaluate(self):
         """Return the number of correct and incorrect predictions.
@@ -137,7 +192,10 @@ class Boosting:
                 correct (int): Number of correct predictions.
                 incorrect (int): Number of incorrect predictions.
         """
-        raise NotImplementedError
+        predictions = self.predict(self.Xtrain)
+        correct = int(np.sum(predictions == self.ytrain))
+        incorrect = int(np.sum(predictions != self.ytrain))
+        return correct, incorrect
 
     def predict(self, X):
         """Return predictions for a given array of observations.
@@ -151,7 +209,12 @@ class Boosting:
         Returns:
             numpy.array: Predictions, one for each row in X.
         """
-        raise NotImplementedError
+        H = np.zeros(X.shape[0])
+
+        for alpha, h in zip(self.alphas, self.weakClassifiers):
+            H += alpha * np.array([h.predict(x) for x in X])
+
+        return np.sign(H)
 
 
 class HaarFeature:
@@ -173,6 +236,41 @@ class HaarFeature:
         self.position = position
         self.size = size
 
+    @staticmethod
+    def _band_edges(start, length, n):
+        """Return the n+1 boundaries of n bands sized by int division.
+
+        Each band is `length // n` pixels, except the last one, which also
+        absorbs any remainder so the bands fully cover [start, start+length).
+        """
+        cell = length // n
+        edges = [start + i * cell for i in range(n)]
+        edges.append(start + length)
+        return edges
+
+    def _paint_grid(self, shape, rows, cols):
+        """Paint a (rows, cols) grid of white/gray cells at self.position.
+
+        For the (2, 2) feature the diagonal cells are gray and the
+        off-diagonal cells are white; for every other feature type the
+        cells alternate white/gray starting with white.
+        """
+        img = np.zeros(shape, dtype=np.uint8)
+        row, col = self.position
+        height, width = self.size
+        row_edges = self._band_edges(row, height, rows)
+        col_edges = self._band_edges(col, width, cols)
+
+        for i in range(rows):
+            for j in range(cols):
+                if rows == 2 and cols == 2:
+                    color = 126 if i == j else 255
+                else:
+                    color = 255 if (i + j) % 2 == 0 else 126
+                img[row_edges[i]:row_edges[i + 1],
+                    col_edges[j]:col_edges[j + 1]] = color
+        return img
+
     def _create_two_horizontal_feature(self, shape):
         """Create a feature of type (2, 1).
 
@@ -185,7 +283,7 @@ class HaarFeature:
             numpy.array: Image containing a Haar feature. (uint8).
         """
 
-        raise NotImplementedError
+        return self._paint_grid(shape, 2, 1)
 
     def _create_two_vertical_feature(self, shape):
         """Create a feature of type (1, 2).
@@ -199,7 +297,7 @@ class HaarFeature:
             numpy.array: Image containing a Haar feature. (uint8).
         """
 
-        raise NotImplementedError
+        return self._paint_grid(shape, 1, 2)
 
     def _create_three_horizontal_feature(self, shape):
         """Create a feature of type (3, 1).
@@ -213,7 +311,7 @@ class HaarFeature:
             numpy.array: Image containing a Haar feature. (uint8).
         """
 
-        raise NotImplementedError
+        return self._paint_grid(shape, 3, 1)
 
     def _create_three_vertical_feature(self, shape):
         """Create a feature of type (1, 3).
@@ -227,7 +325,7 @@ class HaarFeature:
             numpy.array: Image containing a Haar feature. (uint8).
         """
 
-        raise NotImplementedError
+        return self._paint_grid(shape, 1, 3)
 
     def _create_four_square_feature(self, shape):
         """Create a feature of type (2, 2).
@@ -241,7 +339,7 @@ class HaarFeature:
             numpy.array: Image containing a Haar feature. (uint8).
         """
 
-        raise NotImplementedError
+        return self._paint_grid(shape, 2, 2)
 
     def preview(self, shape=(24, 24), filename=None):
         """Return an image with a Haar-like feature of a given type.
@@ -310,7 +408,39 @@ class HaarFeature:
             float: Score value.
         """
 
-        raise NotImplementedError
+        row, col = self.position
+        height, width = self.size
+        rows, cols = self.feat_type
+
+        row_edges = self._band_edges(row, height, rows)
+        col_edges = self._band_edges(col, width, cols)
+
+        score = 0.0
+        for i in range(rows):
+            for j in range(cols):
+                cell_sum = self._rect_sum(ii, row_edges[i], col_edges[j],
+                                           row_edges[i + 1], col_edges[j + 1])
+                if rows == 2 and cols == 2:
+                    sign = -1 if i == j else 1
+                else:
+                    sign = 1 if (i + j) % 2 == 0 else -1
+                score += sign * cell_sum
+
+        return score
+
+    @staticmethod
+    def _rect_sum(ii, r0, c0, r1, c1):
+        """Sum of ii's pixels over rows [r0, r1) and cols [c0, c1)."""
+        r1 -= 1
+        c1 -= 1
+        total = ii[r1, c1]
+        if r0 > 0:
+            total -= ii[r0 - 1, c1]
+        if c0 > 0:
+            total -= ii[r1, c0 - 1]
+        if r0 > 0 and c0 > 0:
+            total += ii[r0 - 1, c0 - 1]
+        return total
 
 
 def convert_images_to_integral_images(images):
@@ -323,7 +453,74 @@ def convert_images_to_integral_images(images):
         (list): List of integral images.
     """
 
-    raise NotImplementedError
+    return [np.cumsum(np.cumsum(np.array(img, dtype=np.float64), axis=0),
+                       axis=1)
+            for img in images]
+
+
+def _cluster_detections(rects):
+    """Merge sliding-window detections into a single box around the face.
+
+    A sliding-window scan fires on many overlapping windows around a true
+    face, and can also fire sporadically on background false positives.
+    Grouping by raw rectangle overlap is unreliable here: since the window
+    (24x24) is a large fraction of the image size, windows over visually
+    distinct regions (e.g. the real face vs. a false positive elsewhere)
+    can still geometrically overlap and get fused into one bad box.
+
+    Instead, windows are grouped by how close their centers are (a window
+    one pixel away from its neighbor has nearly identical content, so
+    nearby centers reliably indicate "the same detected object"). Only the
+    largest cluster (most positive windows / highest-confidence detection)
+    is kept and returned as its bounding box, since each target image here
+    has exactly one face to find.
+
+    Args:
+        rects (list): [x, y, w, h] rectangles, one per positive window.
+
+    Returns:
+        list: Zero or one [x, y, w, h] rectangle for the detected face.
+    """
+    if not rects:
+        return []
+
+    n = len(rects)
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def union(i, j):
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[ri] = rj
+
+    window = rects[0][2]
+    dist_thresh = window * 0.5
+    centers = [(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0) for r in rects]
+
+    for i in range(n):
+        for j in range(i + 1, n):
+            dx = centers[i][0] - centers[j][0]
+            dy = centers[i][1] - centers[j][1]
+            if (dx * dx + dy * dy) ** 0.5 <= dist_thresh:
+                union(i, j)
+
+    clusters = {}
+    for i in range(n):
+        clusters.setdefault(find(i), []).append(rects[i])
+
+    largest = max(clusters.values(), key=len)
+
+    xs = [r[0] for r in largest]
+    ys = [r[1] for r in largest]
+    x2s = [r[0] + r[2] for r in largest]
+    y2s = [r[1] + r[3] for r in largest]
+
+    return [[min(xs), min(ys), max(x2s) - min(xs), max(y2s) - min(ys)]]
 
 
 class ViolaJones:
@@ -417,8 +614,21 @@ class ViolaJones:
         self.init_train()
         print(" -- select classifiers --")
         for i in range(num_classifiers):
-            # TODO: Complete the Viola Jones algorithm
-            raise NotImplementedError
+            self.weights = self.weights / np.sum(self.weights)
+
+            vj = VJ_Classifier(self.scores, self.labels, self.weights)
+            vj.train()
+
+            predictions = np.array([vj.predict(x) for x in self.scores])
+            e = (predictions != self.labels).astype(np.float64)
+
+            beta = vj.error / (1.0 - vj.error)
+            self.weights = self.weights * np.power(beta, 1 - e)
+
+            alpha = np.log(1.0 / beta)
+
+            self.classifiers.append(vj)
+            self.alphas.append(alpha)
 
 
     def predict(self, images):
@@ -437,23 +647,30 @@ class ViolaJones:
 
         # Populate the score location for each classifier 'clf' in
         # self.classifiers.
+        for clf in self.classifiers:
+            # Obtain the Haar feature id from clf.feature
+            feature_id = clf.feature
 
-        # Obtain the Haar feature id from clf.feature
+            # Use this id to select the respective feature object from
+            # self.haarFeatures
+            feature = self.haarFeatures[feature_id]
 
-        # Use this id to select the respective feature object from
-        # self.haarFeatures
-
-        # Add the score value to score[x, feature id] calling the feature's
-        # evaluate function. 'x' is each image in 'ii'
+            # Add the score value to score[x, feature id] calling the
+            # feature's evaluate function. 'x' is each image in 'ii'
+            for x, im in enumerate(ii):
+                scores[x, feature_id] = feature.evaluate(im)
 
         result = []
 
+        total_alpha = np.sum(self.alphas)
+
         # Append the results for each row in 'scores'. This value is obtained
         # using the equation for the strong classifier H(x).
-
         for x in scores:
-            # TODO
-            raise NotImplementedError
+            H = sum(alpha * clf.predict(x)
+                    for alpha, clf in zip(self.alphas, self.classifiers))
+
+            result.append(1 if H >= self.threshold * 0.5 * total_alpha else -1)
 
         return result
 
@@ -473,7 +690,39 @@ class ViolaJones:
             None.
         """
 
-        raise NotImplementedError
+        if image.ndim == 3:
+            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        else:
+            gray = image
+
+        h, w = gray.shape
+        window = 24
+
+        windows = []
+        coords = []
+        for r in range(0, h - window + 1):
+            for c in range(0, w - window + 1):
+                windows.append(gray[r:r + window, c:c + window])
+                coords.append((r, c))
+
+        predictions = self.predict(windows)
+
+        if image.ndim == 2:
+            output = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+        else:
+            output = image.copy()
+
+        rects = [[c, r, window, window]
+                 for (r, c), pred in zip(coords, predictions) if pred == 1]
+
+        for (x, y, bw, bh) in _cluster_detections(rects):
+            cv2.rectangle(output, (x, y), (x + bw, y + bh), (0, 255, 0), 1)
+
+        if not filename.lower().endswith(".png"):
+            filename += ".png"
+
+        os.makedirs("output", exist_ok=True)
+        cv2.imwrite(os.path.join("output", filename), output)
 
 class CascadeClassifier:
     """Viola Jones Cascade Classifier Face Detection Method
@@ -530,11 +779,14 @@ class CascadeClassifier:
             img (numpy.array): Input image
 
         Returns:
-            Return 1 (face detected) or -1 (no face detected) 
+            Return 1 (face detected) or -1 (no face detected)
         """
 
-        # TODO
-        raise NotImplementedError
+        for clf in classifiers:
+            if clf.predict([img])[0] != 1:
+                return -1
+
+        return 1
 
     def evaluate_classifiers(self, pos, neg, classifiers):
         """ 
@@ -553,8 +805,14 @@ class CascadeClassifier:
             false_positives (list): list of false positive images
         """
 
-        # TODO
-        raise NotImplementedError
+        detected = sum(1 for img in pos if self.predict(classifiers, img) == 1)
+        d = detected / len(pos) if len(pos) > 0 else 0.0
+
+        false_positives = [img for img in neg
+                           if self.predict(classifiers, img) == 1]
+        f = len(false_positives) / len(neg) if len(neg) > 0 else 0.0
+
+        return f, d, false_positives
 
     def train(self):
         """ 
@@ -567,10 +825,82 @@ class CascadeClassifier:
 
         Returns:
             None
-             
+
         """
-        # TODO
-        raise NotImplementedError
+        train_pos = self.train_pos
+        train_neg = self.train_neg
+
+        f = f_last = 1.0
+        d = d_last = 1.0
+
+        max_rounds_per_stage = 30
+        max_stages = 10
+
+        self.classifiers = []
+
+        while f > self.f_target and len(self.classifiers) < max_stages:
+            images = train_pos + train_neg
+            integral_images = convert_images_to_integral_images(images)
+
+            vj = ViolaJones(train_pos, train_neg, integral_images)
+            vj.createHaarFeatures()
+            vj.init_train()
+
+            n_i = 0
+            while (f > self.f_max_rate * f_last and
+                   n_i < max_rounds_per_stage):
+                n_i += 1
+
+                self._boost_round(vj)
+                vj.set_threshold(1.0)
+
+                test_classifiers = self.classifiers + [vj]
+                f, d, _ = self.evaluate_classifiers(
+                    self.validate_pos, self.validate_neg, test_classifiers)
+
+                decrements = 0
+                while d < self.d_min_rate * d_last and decrements < 50:
+                    vj.set_threshold(vj.threshold - 0.1)
+                    f, d, _ = self.evaluate_classifiers(
+                        self.validate_pos, self.validate_neg,
+                        test_classifiers)
+                    decrements += 1
+
+            f_last = f
+            d_last = d
+            self.classifiers.append(vj)
+
+            _, _, N = self.evaluate_classifiers(
+                train_pos, train_neg, self.classifiers)
+
+            if len(N) == 0:
+                break
+
+            train_neg = N
+
+    @staticmethod
+    def _boost_round(vj):
+        """Run a single AdaBoost round on an already-initialized ViolaJones.
+
+        Equivalent to calling vj.train(n) one classifier at a time, without
+        redoing the (expensive) Haar-feature score computation on every
+        call.
+        """
+        vj.weights = vj.weights / np.sum(vj.weights)
+
+        h = VJ_Classifier(vj.scores, vj.labels, vj.weights)
+        h.train()
+
+        predictions = np.array([h.predict(x) for x in vj.scores])
+        e = (predictions != vj.labels).astype(np.float64)
+
+        beta = h.error / (1.0 - h.error)
+        vj.weights = vj.weights * np.power(beta, 1 - e)
+
+        alpha = np.log(1.0 / beta)
+
+        vj.classifiers.append(h)
+        vj.alphas.append(alpha)
 
 
     def faceDetection(self, image, filename="ps6-5-b-1.jpg"):
@@ -588,4 +918,29 @@ class CascadeClassifier:
         Returns:
             None.
         """
-        raise NotImplementedError
+        if image.ndim == 3:
+            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        else:
+            gray = image
+
+        h, w = gray.shape
+        window = 24
+
+        output = image.copy() if image.ndim == 3 else cv2.cvtColor(
+            image, cv2.COLOR_GRAY2BGR)
+
+        rects = []
+        for r in range(0, h - window + 1):
+            for c in range(0, w - window + 1):
+                patch = gray[r:r + window, c:c + window]
+                if self.predict(self.classifiers, patch) == 1:
+                    rects.append([c, r, window, window])
+
+        for (x, y, bw, bh) in _cluster_detections(rects):
+            cv2.rectangle(output, (x, y), (x + bw, y + bh), (0, 255, 0), 1)
+
+        if not filename.lower().endswith((".png", ".jpg", ".jpeg")):
+            filename += ".png"
+
+        os.makedirs("output", exist_ok=True)
+        cv2.imwrite(os.path.join("output", filename), output)

@@ -65,7 +65,11 @@ def visualize_mean_face(x_mean, size, new_dims):
     Returns:
         numpy.array: Mean face uint8 2D array.
     """
-    raise NotImplementedError
+    img = x_mean.reshape(size)
+    img = cv2.normalize(img, None, 0, 255, cv2.NORM_MINMAX)
+    img = cv2.resize(img, new_dims)
+
+    return np.uint8(img)
 
 
 def part_1a_1b():
@@ -148,9 +152,7 @@ def part_2a():
 
     # Picking random numbers
     rand_y = np.random.choice([-1, 1], (len(ytrain)))
-    # TODO: find which of these labels match ytrain and report its accuracy
-    rand_accuracy = None
-    raise NotImplementedError
+    rand_accuracy = 100 * np.sum(rand_y == ytrain) / len(ytrain)
     print('(Random) Training accuracy: {0:.2f}%'.format(rand_accuracy))
 
     # Using Weak Classifier
@@ -158,9 +160,7 @@ def part_2a():
     wk_clf = ps6.WeakClassifier(Xtrain, ytrain, uniform_weights)
     wk_clf.train()
     wk_results = [wk_clf.predict(x) for x in Xtrain]
-    # TODO: find which of these labels match ytrain and report its accuracy
-    wk_accuracy = None
-    raise NotImplementedError
+    wk_accuracy = 100 * np.sum(wk_results == ytrain) / len(ytrain)
     print('(Weak) Training accuracy {0:.2f}%'.format(wk_accuracy))
 
     num_iter = 5
@@ -173,22 +173,16 @@ def part_2a():
 
     # Picking random numbers
     rand_y = np.random.choice([-1, 1], (len(ytest)))
-    # TODO: find which of these labels match ytest and report its accuracy
-    rand_accuracy = None
-    raise NotImplementedError
+    rand_accuracy = 100 * np.sum(rand_y == ytest) / len(ytest)
     print('(Random) Testing accuracy: {0:.2f}%'.format(rand_accuracy))
 
     # Using Weak Classifier
     wk_results = [wk_clf.predict(x) for x in Xtest]
-    # TODO: find which of these labels match ytest and report its accuracy
-    wk_accuracy = None
-    raise NotImplementedError
+    wk_accuracy = 100 * np.sum(wk_results == ytest) / len(ytest)
     print('(Weak) Testing accuracy {0:.2f}%'.format(wk_accuracy))
 
     y_pred = boost.predict(Xtest)
-    # TODO: find which of these labels match ytest and report its accuracy
-    boost_accuracy = None
-    raise NotImplementedError
+    boost_accuracy = 100 * np.sum(y_pred == ytest) / len(ytest)
     print('(Boosting) Testing accuracy {0:.2f}%'.format(boost_accuracy))
 
 
@@ -199,8 +193,17 @@ def part_3a():
     feature1 = ps6.HaarFeature((2, 1), (25, 30), (50, 100))
     feature1.preview((200, 200), filename="ps6-3-a-1.png")
 
-    # TODO: Generate and save all required images
-    raise NotImplementedError
+    feature2 = ps6.HaarFeature((1, 2), (10, 25), (50, 150))
+    feature2.preview((200, 200), filename="ps6-3-a-2.png")
+
+    feature3 = ps6.HaarFeature((3, 1), (50, 50), (100, 50))
+    feature3.preview((200, 200), filename="ps6-3-a-3.png")
+
+    feature4 = ps6.HaarFeature((1, 3), (50, 125), (100, 50))
+    feature4.preview((200, 200), filename="ps6-3-a-4.png")
+
+    feature5 = ps6.HaarFeature((2, 2), (50, 25), (100, 150))
+    feature5.preview((200, 200), filename="ps6-3-a-5.png")
 
 
 def part_4_a_b():
@@ -223,8 +226,7 @@ def part_4_a_b():
     VJ.haarFeatures[VJ.classifiers[1].feature].preview(filename="ps6-4-b-2")
 
     predictions = VJ.predict(images)
-    vj_accuracy = None
-    raise NotImplementedError
+    vj_accuracy = 100 * np.sum(predictions == labels) / len(labels)
     print("Prediction accuracy on training: {0:.2f}%".format(vj_accuracy))
 
     pos2 = load_images_from_dir(POS2_DIR)
@@ -236,8 +238,7 @@ def part_4_a_b():
     real_labels = np.array(len(test_pos) * [1] + len(test_neg) * [-1])
     predictions = VJ.predict(test_images)
 
-    vj_accuracy = None
-    raise NotImplementedError
+    vj_accuracy = 100 * np.sum(predictions == real_labels) / len(real_labels)
     print("Prediction accuracy on testing: {0:.2f}%".format(vj_accuracy))
 
 

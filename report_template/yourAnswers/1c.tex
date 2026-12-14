@@ -1,0 +1,6 @@
+% A line starting with a % character is a comment and wont be included in the report.
+% Always use two backslashes like \\ to insert a new line. Take a look at the example below.
+The nearest-eigenface classifier performs much better than random guessing. At k=5 and p=0.5 it averaged 61 to 67\% accuracy across five runs, versus the 6.7\% expected from picking one of 15 labels at random. \\
+Accuracy increases steadily as k grows, from about 19.5\% at k=1 up to 50.6\% at k=3, 61 to 67\% at k=5, 77.4\% at k=10, and 79.0\% at k=20. A small k keeps too few eigenvectors to tell 15 subjects apart, so faces get confused. As k increases, more discriminative directions are kept, though gains taper off past roughly k=10 to 20, since later eigenvectors mostly capture lighting and noise rather than identity. \\
+Raising the training split p also helps, with accuracy at k=5 going from about 53.2\% at p=0.2, to 61 to 67\% at p=0.5, to 70.3\% at p=0.8. More training images per subject give denser coverage of each person's appearance, so nearest-neighbor matching in face space is more reliable, though at the cost of a smaller, noisier test set. \\
+Overall, this naive method clearly beats random guessing, and both larger k and larger p improve accuracy, with k having the stronger effect.
